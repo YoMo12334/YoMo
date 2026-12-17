@@ -18,22 +18,22 @@ main{max-width:540px;padding:25px 16px 60px}header small{font-size:11px}h1{font-
 <header><h1><em>///</em>跑段</h1><small>RUN LAB　/　MOBILE</small></header>
 <div class=hero><svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><g transform="skewX(-20) translate(40 0)" stroke="#4afad4" stroke-width="2"><rect x="0" y="0" width="160" height="136" rx="68" opacity="1"/><rect x="8" y="8" width="144" height="120" rx="60" opacity="0.88"/><rect x="16" y="16" width="128" height="104" rx="52" opacity="0.76"/><rect x="24" y="24" width="112" height="88" rx="44" opacity="0.64"/><rect x="32" y="32" width="96" height="72" rx="36" opacity="0.52"/><rect x="40" y="40" width="80" height="56" rx="28" opacity="0.4"/><rect x="48" y="48" width="64" height="40" rx="20" opacity="0.28"/></g></svg><small>阈值跑　/　间歇跑</small><h2>训练复盘</h2></div>
 <div class=panel><div class=bar><label for=km>手表总距离</label><div><input id=km type=number inputmode=decimal placeholder="0.00" min=0.01 step=0.01> km</div></div>
-<div style="margin-top:12px"><label><input type=checkbox id=interval style="width:auto"> 间歇辅助</label>　单组 <input id=target value=800 type=number inputmode=numeric> 米<br><label><input type=checkbox id=anchor style="width:auto"> 按计划距离计算快段</label><br><small>间歇辅助过滤短加速。勾选计划距离后，从识别的起点按目标米数推算终点。阈值跑两项都不勾。</small></small></div><div class=guide><small>小米运动健康 · 同一次训练的两张横屏截图</small><div><b>01</b>配速 ＋ 心率</div><div><b>02</b>步频 ＋ 步幅</div></div>
+<div class=guide><small>小米运动健康 · 同一次训练的两张横屏截图</small><div><b>01</b>配速 ＋ 心率</div><div><b>02</b>步频 ＋ 步幅</div></div>
 <label class=file>＋ 从相册选择两张截图<input hidden type=file multiple accept="image/*" id=pics></label>
-<p id=msg role=status>保留完整坐标轴，自动识别时长。截图仅在本机处理。</p><div class=stats><div><small>总距离 · km</small><b id=total></b></div><div><small>训练时长</small><b id=elapsed></b></div><div><small>平均配速 · /km</small><b id=avg></b></div></div></div>
+<p id=msg role=status>自动识别时长和快慢段，请保留完整坐标轴。截图仅在本机处理。</p><div class=stats><div><small>总距离 · km</small><b id=total></b></div><div><small>训练时长</small><b id=elapsed></b></div><div><small>平均配速 · /km</small><b id=avg></b></div></div></div>
 <article><nav><b id=tip></b><span id=record></span></nav><section id=result></section><div class=actions><button id=again>重新导入</button><button id=save>生成分段长图</button></div><div id=photos></div>
 <p>心率 bpm　 /　步频 步/分　 /　配速 分/公里　 ·　各段距离按手表总距离等比例校准，分段数据为截图估算。</p></article><details><summary>分段设置与心率区间</summary>
 <select id=mode><option>每公里</option><option>自动快慢段</option><option>按课表复盘</option><option>固定距离</option></select>
-<label id=fast>快段配速上限<input id=cut value="5:00">/km</label>
+
 <span id=plan><select id=unit><option>米</option><option>秒</option></select><br>热身<input id=w value=1000>快跑<input id=a value=400>恢复<input id=r value=200>组数<input id=n value=6><small>剩余为放松，含最后一次恢复。设置保存在本机浏览器。</small></span>
 <span id=fixed><input id=m value=400>米</span>
 <label>最大心率<input id=maxhr placeholder="选填" type=number></label><button id=go>重新分析</button>
 
-<label><input style="width:auto" type=checkbox id=warm checked>合并起跑短段（首个快段不足 2 分钟且后续有更长快段）</label>
+
 <div id=zones></div></details>
 <details><summary>配速与心率曲线</summary><small>绿色为速度，红色为心率，横轴为时间，两条曲线独立缩放。</small><div id=graph></div></details>
 </main><script>
-const el=id=>document.getElementById(id),val=id=>+el(id).value,ids='unit w a r n m cut maxhr'.split(' ')
+const el=id=>document.getElementById(id),val=id=>+el(id).value,ids='unit w a r n m maxhr'.split(' ')
 try{for(let id of ids)el(id).value=localStorage.getItem('run_'+id)??el(id).value}catch{}
 let data=[],nameRun=''
 
@@ -49,8 +49,7 @@ if(!Number.isInteger(val('n'))||val('n')<1||val('n')>500||!(val('a')>0))throw Er
 add('热身',val('w'));for(let j=1;j<=val('n');j++){add('快 '+j,val('a'));add('恢复 '+j,val('r'))}add('放松',end)
 }else if(mode==1){
 idx=0;end=data.at(-1)[0]
-let s=el('cut').value.trim(),limit=parseInt(s)*60+Number(s.split(':')[1])
-if(!/^\d+:[0-5]\d$/.test(s)||!limit)throw Error('配速请用 5:00 格式')
+let scores=[]
 let left=0,right=0,groups=[],state=false
 for(let i=0;i<data.length-1;i++){
 let t=data[i][0]
@@ -59,7 +58,20 @@ while(right<data.length-1&&data[right][0]<t+10)right++
 let speed=(data[right][1]-data[left][1])/factor/(data[right][0]-data[left][0])
 let strideSpeed=data[i][3]*data[i][4]/6000
 let score=strideSpeed>0?speed*.85+strideSpeed*.15:speed
-let fast=score>=1000/(limit+(state?3:-3))
+scores.push(score)
+}
+// Estimate moving speeds from this session, excluding the most extreme values.
+let sorted=scores.slice().sort((a,b)=>a-b),q=p=>sorted[Math.floor(p*(sorted.length-1))]
+let lo=q(.12),hi=q(.88)
+for(let k=0;k<10;k++){
+let mid=(lo+hi)/2,sum=0,n=0,total=0
+for(let v of sorted){v=Math.max(q(.04),Math.min(q(.96),v));total+=v;if(v<mid){sum+=v;n++}}
+if(!n||n===sorted.length)break
+lo=sum/n;hi=(total-sum)/(sorted.length-n)
+}
+let edge=Math.max((lo+hi)/2,hi*.902),margin=(hi-lo)*.065
+for(let i=0;i<scores.length;i++){
+let fast=hi>lo*1.08&&scores[i]>=edge+(state?-margin:margin)
 if(fast!==state){if(fast)groups.push([i,data.length-1]);else groups.at(-1)[1]=i;state=fast}
 }
 let spans=[]
@@ -68,29 +80,17 @@ let prev=spans.at(-1)
 if(prev&&data[g[0]][0]-data[prev[1]][0]<16)prev[1]=g[1]
 else spans.push(g)
 }
-let min=el('interval').checked?Math.min(90,val('target')*.15):30
-spans=spans.filter(([a,b])=>data[b][0]-data[a][0]>=min)
-if(el('interval').checked){
-let goal=val('target')
-if(!(goal>=100&&goal<=5000))throw Error('单组距离请填 100–5000 米')
-spans=spans.filter(([a,b])=>data[b][1]-data[a][1]>=goal*.55)
-if(!spans.length)throw Error('没有识别到符合目标的快段，请调整配速分界或关闭间歇辅助。')
-}
+let duration=([a,b])=>data[b][0]-data[a][0]
+let lengths=spans.map(duration).filter(v=>v>=25).sort((a,b)=>a-b)
+let typical=lengths[Math.floor(lengths.length*.65)]||0
+let min=Math.max(25,Math.min(100,typical*.42))
+spans=spans.filter(g=>duration(g)>=min)
 for(let [a,b] of spans){
 add('慢跑',data[a][0]-pos)
-let stop=data[b][0]
-if(el('interval').checked&&el('anchor').checked){
-let goal=val('target'),observed=data[b][1]-data[a][1]
-let next=spans.find(g=>g[0]>a)?.[0]??data.length-1
-if(observed<goal*.68||observed>goal*1.45||data[next][1]-data[a][1]<goal)throw Error('快段与计划距离不符，请关闭按计划距离计算，查看曲线估算。')
-let j=a+1,dest=data[a][1]+goal
-while(j<next&&data[j][1]<dest)j++
-let [t0,d0]=data[j-1],[t1,d1]=data[j]
-stop=t0+(t1-t0)*(dest-d0)/(d1-d0)
+add('快跑',data[b][0]-pos)
 }
-add('快跑',stop-pos)
-}
-add('慢跑',end-pos)}else{let len=mode==3?val('m'):1000;if(!(len>0))throw Error('请输入正距离');while(pos<end)add('#'+(bounds.length+1),len)}
+add('慢跑',end-pos)
+}else{let len=mode==3?val('m'):1000;if(!(len>0))throw Error('请输入正距离');while(pos<end)add('#'+(bounds.length+1),len)}
 let zones=[0,0,0,0,0,0],sum=0,valid=0,k=0,rows=[],dt=0,dd=0,hSum=0,ht=0
 for(let i=1;i<data.length;i++){
 let [t,d,h]=data[i-1],[u,e,q]=data[i],dur=u-t,delta=e-d,hr=dur<=30&&h&&q?(h+q)/2:0
@@ -106,21 +106,15 @@ return {rows,zones,sum,valid}}
 
 function run(){el("photos").replaceChildren();
 let mode=el('mode').selectedIndex
-;['fast','plan','fixed'].forEach((id,i)=>el(id).style.display=mode==i+1?'inline':'none')
+;['plan','fixed'].forEach((id,i)=>el(id).style.display=mode==i+2?'inline':'none')
 try{
 let {rows,zones}=analyze(),[t,d]=data.at(-1)
-if(mode==1&&!el('interval').checked&&el('warm').checked){
-let i=rows.findIndex(r=>r[0]=='快跑')
-if(i>=0&&rows[i][2]<120&&rows.slice(i+2).some(r=>r[0]=='快跑'&&r[2]>rows[i][2])){
-let head=rows.splice(0,i+2),total=k=>head.reduce((a,r)=>a+r[k],0)
-rows.unshift(['慢跑',total(1),total(2),Math.round(head.reduce((a,r)=>a+r[2]*r[3],0)/total(2))])
-}}
-el('tip').textContent=(mode==1&&el('anchor').checked?'计划快段　':'分段明细　')+fmt(t)+'　·　'+rows.length+' 段'
+el('tip').textContent='分段明细　'+fmt(t)+'　·　'+rows.length+' 段'
 let start=0,num=0,pace=x=>fmt(x).replace(':','′')+'″'
 el('result').innerHTML='<table><thead><tr>'+['阶段','距离 m','配速/km','均心','步频','步幅 cm'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([l,m,s,h],i)=>{
 let fast=l.startsWith('快'),end=start+s,points=data.filter(p=>p[0]>=start&&p[0]<end)
 let avg=k=>Math.round(points.reduce((a,p)=>a+p[k],0)/points.length)
-if(mode==1)l=fast?'第'+('一二三四五六七八九十'[num++]||num)+'组':!i?'热身':i==rows.length-1?'放松':'恢复'
+if(mode==1)l=rows.length==1?'全程':fast?'第'+('一二三四五六七八九十'[num++]||num)+'组':!i?'热身':i==rows.length-1?'放松':'恢复'
 let row='<tr class="'+(fast?'fast':l=='恢复'?'rest':'')+'" title="'+fmt(start)+' – '+fmt(end)+'">'+[l,Math.round(m),pace(s*1000/m),h,avg(3)||'—',avg(4)||'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
 start=end;return row
 }).join('')+'</tbody><tfoot><tr><td>合计</td><td colspan=2>'+(d/1000).toFixed(2)+' km</td><td colspan=3></td></tr></tfoot></table>'
@@ -128,7 +122,7 @@ el('zones').textContent=val('maxhr')>0?zones.map((v,i)=>['低于50%','Z1 50–60
 el('graph').innerHTML='<svg viewBox="0 0 1000 150" preserveAspectRatio="none">'+[1,2].map(k=>'<polyline fill="none" stroke="'+(k==1?'#159978':'#e36558')+'" stroke-width="2" points="'+data.slice(1).map(([u,e,h],i)=>u/t*1000+','+(k==1?145-((e-data[i][1])/(u-data[i][0])-1.65)*80:150-(h-30)*.8)).join(' ')+'"/>').join('')+'</svg>'
 }catch(e){el('tip').textContent=e.message;el('result').innerHTML=''}
 }
-el('anchor').onchange=()=>{if(el('anchor').checked)el('interval').checked=true;if(data.length)run()};el('interval').onchange=el('target').onchange=()=>{if(!el('interval').checked)el('anchor').checked=false;if(data.length)run()};el('go').onclick=el('mode').onchange=el('warm').onchange=run
+el('go').onclick=el('mode').onchange=run
 function trace(rgb){
 let lines=[[],[],[],[]]
 for(let x=165;x<=2504;x++){
@@ -203,7 +197,7 @@ el('total').textContent=km.toFixed(2)
 run()
 }
 function showShot(points){
-raw=points;el('mode').selectedIndex=1;el('cut').value='6:00';calibrate()
+raw=points;el('mode').selectedIndex=1;calibrate()
 }
 el('km').onchange=()=>{if(!raw.length)return;try{calibrate()}catch(e){alert(e.message);el('km').value=el('total').textContent}}
 el('pics').onchange=async e=>{
@@ -247,12 +241,13 @@ let y=175+j*82,f=r.classList.contains('fast')
 rect(y,80,f?'#13363c':'#13212f')
 Array.from(r.cells).forEach((td,k)=>label(td.textContent,xs[k],y+54,36,f?'#65ffde':!k&&r.classList.contains('rest')?'#ffb576':'#e2edf6',f))
 })
-label((el('mode').selectedIndex==1&&el('anchor').checked?'快段按计划距离推算':'截图估算')+'   /   第 '+(i+1)+'–'+(i+part.length)+' 段',40,canvas.height-40,30,'#91abbf')
+label('截图估算'+'   /   第 '+(i+1)+'–'+(i+part.length)+' 段',40,canvas.height-40,30,'#91abbf')
 let a=document.createElement('a'),img=new Image()
 a.download='跑段-'+(1+i/80)+'.png';a.href=img.src=canvas.toDataURL();a.textContent='下载图片 · 也可长按下图保存';a.style.color='#63ffdc';img.style.width='100%';box.append(a,img)
 }
 box.scrollIntoView({block:'start'})
 }
 </script></main></html>
+
 
 
