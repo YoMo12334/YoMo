@@ -1,0 +1,219 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>跑段 · 训练复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#deebf2;background:linear-gradient(90deg,#22324340 1px,transparent 1px),linear-gradient(#22324340 1px,transparent 1px),radial-gradient(ellipse at 12% 0,#11333a,transparent 52%),#080e16;background-size:38px 38px,38px 38px,auto,auto;font:15px/1.6 system-ui,"Microsoft Yahei";font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:32px 22px}header,nav,.bar,.stats{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{margin:0;font-size:26px;letter-spacing:3px}em{color:#59ffe0;font:italic 900 24px monospace;letter-spacing:-3px;margin-right:12px}small,summary,p,nav,.bar{color:#99afc2;font-size:13px}header small,.tag{color:#65f5db;font:12px monospace;letter-spacing:2px}
+article,details,.panel{background:#101b28ed;border:1px solid #284053;margin:18px 0;padding:20px 24px;border-radius:5px;box-shadow:0 10px 28px #0002}.panel{border-top:2px solid #5cfbdb;background:linear-gradient(112deg,#162e39,#101a29 65%)}button,input,select,.file{font:inherit;border:1px solid #3e576e;border-radius:4px;background:#0b1420;color:#effaff;padding:8px 10px}input{width:82px}button,summary,.file,select{cursor:pointer}.file,button:hover{background:#5affda;color:#06231f;font-weight:750;border:0}.file{display:inline-block;padding:12px 22px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}.file:hover{background:#9effe9}#km{color:#68ffdf;width:108px;font:bold 21px monospace}p{margin:12px 0 0}.stats{margin:22px 0 0;border-top:1px solid #314451;padding-top:15px;display:grid;grid-template-columns:repeat(3,1fr)}.stats div{border-left:2px solid #38536b;padding-left:14px}.stats b{display:block;font:bold clamp(18px,3.5vw,34px) monospace;margin-top:4px}.stats div:first-child b,tfoot,.fast td:first-child{color:#5affda}nav{margin-bottom:12px}nav b{color:white;font-size:16px}section{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:13px 12px;border-bottom:1px solid #233343}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#90a8ba;font-weight:500;background:#0b1521}td{color:#b7c9d6}.fast{background:#123039}.fast td{font-weight:700;color:#f0fffc}.fast td:first-child{box-shadow:inset 3px 0 #51ffda}.rest td:first-child{color:#ffad61}tbody tr:hover{background:#233d50}tfoot td{color:inherit;font-weight:bold;font-size:18px;background:repeating-linear-gradient(-45deg,#143039,#143039 6px,#163440 6px,#163440 8px);border:0}details>*{margin:6px 3px}summary{font-weight:bold}#zones{color:#63e9cb}svg{width:100%;height:140px}
+@media(max-width:700px){main{padding:16px 7px}article,details,.panel{padding:12px 8px}td,th{padding:12px 4px;font-size:12px}tfoot td{font-size:14px}.stats div{padding-left:5px}.stats{gap:4px}.file{padding:10px}.bar{gap:8px}header small{font-size:10px}}
+</style><meta name=theme-color content="#080e16"><meta name=apple-mobile-web-app-capable content=yes>
+<style>
+main{max-width:540px;padding:25px 16px 60px}header small{font-size:11px}h1{font-size:25px}.panel,article,details{padding:18px 15px;border-radius:14px}input,select{font-size:16px;max-width:100%}.bar{font-size:15px;color:white}.file{display:block;text-align:center;margin-top:18px;padding:15px;font-size:16px}.hero{position:relative;overflow:hidden;padding:38px 0 18px}.hero svg{position:absolute;right:-22px;top:12px;width:51%;height:136px;opacity:.8}.hero h2{position:relative;font-size:29px;margin:6px 0}.hero small{letter-spacing:2px;color:#60fadb}.panel{margin-top:4px}.guide{display:grid;gap:8px;margin-top:20px}.guide b{color:#60fadb;font:14px monospace;margin-right:12px}.guide div{background:#0a1521;padding:12px;border-radius:7px}.stats{gap:4px}.stats b{font-size:clamp(15px,4.6vw,23px)}.stats div{padding-left:5px}article{background:none;padding:0;border:0;box-shadow:none}table,tbody,tfoot{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(3,1fr);background:#111d2b;margin-bottom:12px;padding:10px;border-radius:10px;border:1px solid #294153}td,td:first-child{padding:6px 3px;text-align:center;font-size:15px;border:0}td:before{display:block;color:#92afbe;font-size:11px;font-weight:400}tbody td:first-child{grid-column:1/3;text-align:left;padding-left:10px;font-size:17px}tbody td:nth-child(2){text-align:right;font:bold 17px monospace}tbody td:nth-child(n+3){border-top:1px solid #ffffff18;margin-top:6px}tbody td:nth-child(3):before{content:'配速 /km'}tbody td:nth-child(4):before{content:'均心 bpm'}tbody td:nth-child(5):before{content:'步频 /分'}tbody td:nth-child(6):before{content:'步幅'}tbody tr{grid-template-columns:repeat(4,1fr)}tbody td:nth-child(2){grid-column:3/5}tfoot tr{display:flex;justify-content:space-between}tfoot td{background:none}details input{margin:5px}body:not(.ready) :is(article,details,.stats){display:none}.ready .hero,.ready .guide{display:none}#msg{color:#ffc17c}summary{padding:6px}button{min-height:44px}
+</style><style>
+.ready main{padding:12px 9px 32px}.ready header,.ready .bar,.ready .file,.ready #msg{display:none}.ready .panel{padding:10px 6px;margin:0;border:0;background:#101e2a}.ready .stats{margin:0;padding:0;border:0}.ready .stats b{font-size:clamp(16px,5vw,22px)}article{margin:12px 0}nav{margin:0 4px 8px}nav b{font-size:14px}
+#result table{display:table;table-layout:fixed;width:100%;background:#101b28}
+#result thead{display:table-header-group}#result tbody{display:table-row-group}#result tfoot{display:table-footer-group}
+#result tr{display:table-row;border:0}#result td,#result th{display:table-cell;text-align:right;padding:7px 4px;line-height:1.45;font-size:clamp(11px,3.45vw,15px);border-bottom:1px solid #233341;font-family:system-ui}
+#result td:before{display:none}#result :is(td,th):first-child{text-align:left;padding-left:6px}#result th{font-size:clamp(10px,3vw,13px)}#result th:nth-child(3){width:19%}#result th:first-child{width:18%}#result th:nth-child(2){width:18%}#result tfoot td{background:#123339}#result tfoot td:nth-child(2){text-align:left}#result .fast{background:#113037}#result .rest{background:#101b28}#result td:last-child{padding-right:6px}
+.actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1}#save{background:#5affda;color:#071b20;font-weight:bold}#photo{width:100%}article p{font-size:11px}
+</style><main>
+<header><h1><em>///</em>跑段</h1><small>RUN LAB　/　MOBILE</small></header>
+<div class=hero><svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><g transform="skewX(-20) translate(40 0)" stroke="#4afad4" stroke-width="2"><rect x="0" y="0" width="160" height="136" rx="68" opacity="1"/><rect x="8" y="8" width="144" height="120" rx="60" opacity="0.88"/><rect x="16" y="16" width="128" height="104" rx="52" opacity="0.76"/><rect x="24" y="24" width="112" height="88" rx="44" opacity="0.64"/><rect x="32" y="32" width="96" height="72" rx="36" opacity="0.52"/><rect x="40" y="40" width="80" height="56" rx="28" opacity="0.4"/><rect x="48" y="48" width="64" height="40" rx="20" opacity="0.28"/></g></svg><small>阈值跑　/　间歇跑</small><h2>训练复盘</h2></div>
+<div class=panel><div class=bar><label for=km>手表总距离</label><div><input id=km type=number inputmode=decimal placeholder="0.00" min=0.01 step=0.01> km</div></div>
+<div class=guide><small>小米运动健康 · 同一次训练的两张横屏截图</small><div><b>01</b>配速 ＋ 心率</div><div><b>02</b>步频 ＋ 步幅</div></div>
+<label class=file>＋ 从相册选择两张截图<input hidden type=file multiple accept="image/*" id=pics></label>
+<p id=msg role=status>保留完整坐标轴，自动识别时长。截图仅在本机处理。</p><div class=stats><div><small>总距离 · km</small><b id=total></b></div><div><small>训练时长</small><b id=elapsed></b></div><div><small>平均配速 · /km</small><b id=avg></b></div></div></div>
+<article><nav><b id=tip></b><span id=record></span></nav><section id=result></section><div class=actions><button id=again>重新导入</button><button id=save>生成分段长图</button></div><div id=photos></div>
+<p>心率 bpm　 /　步频 步/分　 /　配速 分/公里　 ·　各段距离按手表总距离等比例校准，分段数据为截图估算。</p></article><details><summary>分段设置与心率区间</summary>
+<select id=mode><option>每公里</option><option>自动快慢段</option><option>按课表复盘</option><option>固定距离</option></select>
+<label id=fast>快段配速上限<input id=cut value="5:00">/km</label>
+<span id=plan><select id=unit><option>米</option><option>秒</option></select><br>热身<input id=w value=1000>快跑<input id=a value=400>恢复<input id=r value=200>组数<input id=n value=6><small>剩余为放松，含最后一次恢复。设置保存在本机浏览器。</small></span>
+<span id=fixed><input id=m value=400>米</span>
+<label>最大心率<input id=maxhr placeholder="选填" type=number></label><button id=go>重新分析</button>
+
+<label><input style="width:auto" type=checkbox id=warm checked>合并起跑短段（首个快段不足 2 分钟且后续有更长快段）</label>
+<div id=zones></div></details>
+<details><summary>配速与心率曲线</summary><small>绿色为速度，红色为心率，横轴为时间，两条曲线独立缩放。</small><div id=graph></div></details>
+</main><script>
+const el=id=>document.getElementById(id),val=id=>+el(id).value,ids='unit w a r n m cut maxhr'.split(' ')
+try{for(let id of ids)el(id).value=localStorage.getItem('run_'+id)??el(id).value}catch{}
+let data=[],nameRun=''
+
+const fmt=s=>isFinite(s)?Math.floor(Math.round(s)/60)+':'+String(Math.round(s)%60).padStart(2,'0'):'—'
+function analyze(){
+let mode=el('mode').selectedIndex,idx=mode==2&&el('unit').selectedIndex?0:1,end=data.at(-1)[idx],bounds=[],pos=0,cap=val('maxhr')
+function add(label,len){
+if(pos>=end||len===0)return
+if(!(len>0&&isFinite(len))||bounds.length>=5000)throw Error('请检查分段长度，最多 5000 段。')
+pos=end-pos-len<1e-7?end:pos+len;bounds.push([pos,label])}
+if(mode==2){
+if(!Number.isInteger(val('n'))||val('n')<1||val('n')>500||!(val('a')>0))throw Error('请填写快跑长度及 1 至 500 的整数次数')
+add('热身',val('w'));for(let j=1;j<=val('n');j++){add('快 '+j,val('a'));add('恢复 '+j,val('r'))}add('放松',end)
+}else if(mode==1){
+idx=0;end=data.at(-1)[0]
+let s=el('cut').value.trim(),limit=parseInt(s)*60+Number(s.split(':')[1])
+if(!/^\d+:[0-5]\d$/.test(s)||!limit)throw Error('配速请用 5:00 格式')
+let left=0,right=0,last
+for(let i=0;i<data.length-1;i++){
+let t=data[i][0]
+while(data[left+1][0]<=t-10)left++
+while(right<data.length-1&&data[right][0]<t+10)right++
+let label=(data[right][1]-data[left][1])*limit/factor>=1000*(data[right][0]-data[left][0])?'快跑':'慢跑'
+if(last&&last!=label)add(last,t-pos)
+last=label
+}add(last,end)
+}else{let len=mode==3?val('m'):1000;if(!(len>0))throw Error('请输入正距离');while(pos<end)add('#'+(bounds.length+1),len)}
+let zones=[0,0,0,0,0,0],sum=0,valid=0,k=0,rows=[],dt=0,dd=0,hSum=0,ht=0
+for(let i=1;i<data.length;i++){
+let [t,d,h]=data[i-1],[u,e,q]=data[i],dur=u-t,delta=e-d,hr=dur<=30&&h&&q?(h+q)/2:0
+if(hr){valid+=dur;sum+=hr*dur;zones[[.5,.6,.7,.8,.9].filter(v=>hr>=v*cap).length]+=dur}
+let f=0
+while(f<1){
+let [stop,label]=bounds[k],hit=data[i][idx]>=stop&&k<bounds.length-1,g=hit?(stop-data[i-1][idx])/(data[i][idx]-data[i-1][idx]):1
+let sec=(g-f)*dur;dt+=sec;dd+=(g-f)*delta;if(hr){hSum+=hr*sec;ht+=sec}
+if(hit||i==data.length-1&&g==1){rows.push([label,dd,dt,Math.round(hSum/ht)||'—']);dt=dd=hSum=ht=0;k++}
+f=g
+}}
+return {rows,zones,sum,valid}}
+
+function run(){el("photos").replaceChildren();
+let mode=el('mode').selectedIndex
+;['fast','plan','fixed'].forEach((id,i)=>el(id).style.display=mode==i+1?'inline':'none')
+try{
+let {rows,zones}=analyze(),[t,d]=data.at(-1)
+if(mode==1&&el('warm').checked){
+let i=rows.findIndex(r=>r[0]=='快跑')
+if(i>=0&&rows[i][2]<120&&rows.slice(i+2).some(r=>r[0]=='快跑'&&r[2]>rows[i][2])){
+let head=rows.splice(0,i+2),total=k=>head.reduce((a,r)=>a+r[k],0)
+rows.unshift(['慢跑',total(1),total(2),Math.round(head.reduce((a,r)=>a+r[2]*r[3],0)/total(2))])
+}}
+el('tip').textContent='分段明细　'+fmt(t)+'　·　'+rows.length+' 段'
+let start=0,num=0,pace=x=>fmt(x).replace(':','′')+'″'
+el('result').innerHTML='<table><thead><tr>'+['阶段','距离 m','配速/km','均心','步频','步幅 cm'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([l,m,s,h],i)=>{
+let fast=l.startsWith('快'),end=start+s,points=data.filter(p=>p[0]>=start&&p[0]<end)
+let avg=k=>Math.round(points.reduce((a,p)=>a+p[k],0)/points.length)
+if(mode==1)l=fast?'第'+('一二三四五六七八九十'[num++]||num)+'组':!i?'热身':i==rows.length-1?'放松':'恢复'
+let row='<tr class="'+(fast?'fast':l=='恢复'?'rest':'')+'" title="'+fmt(start)+' – '+fmt(end)+'">'+[l,Math.round(m),pace(s*1000/m),h,avg(3)||'—',avg(4)||'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+start=end;return row
+}).join('')+'</tbody><tfoot><tr><td>合计</td><td colspan=2>'+(d/1000).toFixed(2)+' km</td><td colspan=3></td></tr></tfoot></table>'
+el('zones').textContent=val('maxhr')>0?zones.map((v,i)=>['低于50%','Z1 50–60%','Z2 60–70%','Z3 70–80%','Z4 80–90%','Z5 ≥90%'][i]+' '+fmt(v)).join('　'):'输入最大心率后可查看各区间时长。'
+el('graph').innerHTML='<svg viewBox="0 0 1000 150" preserveAspectRatio="none">'+[1,2].map(k=>'<polyline fill="none" stroke="'+(k==1?'#159978':'#e36558')+'" stroke-width="2" points="'+data.slice(1).map(([u,e,h],i)=>u/t*1000+','+(k==1?145-((e-data[i][1])/(u-data[i][0])-1.65)*80:150-(h-30)*.8)).join(' ')+'"/>').join('')+'</svg>'
+}catch(e){el('tip').textContent=e.message;el('result').innerHTML=''}
+}
+el('go').onclick=el('mode').onchange=el('warm').onchange=run
+function trace(rgb){
+let lines=[[],[],[],[]]
+for(let x=165;x<=2504;x++){
+let col=[[],[],[],[]]
+for(let y=415;y<=1077;y++){
+let [r,g,b]=rgb(x,y)
+if(g-r>55&&g-b>30)col[0].push(y)
+if(r-g>65&&b>65&&Math.abs(g-b)<35)col[1].push(y)
+if(r-b>110&&g>140&&g-b>85)col[2].push(y)
+if(r-g>95&&g-b>38&&g<140)col[3].push(y)
+}
+col.forEach((v,i)=>lines[i].push(v.length?v[v.length>>1]:null))
+}
+return lines.map(a=>{
+if(a.filter(Boolean).length<2000)return null
+let last=a.find(Boolean)
+return a.map(y=>last=y||last)
+})
+}
+function combine(lines,seconds){
+let [p,h,c,s]=lines,d=0
+if(!p||!h||!seconds||seconds<1)throw Error('请检查配速心率截图和时长')
+return p.map((y,i)=>{
+if(i)d+=seconds/2339*1000/(300+((y+p[i-1])/2-415)*300/662)
+return [+(i*seconds/2339).toFixed(4),+d.toFixed(3),Math.round((1077-h[i])*180/662+30),c?Math.round((1077-c[i])*255/662):0,s?Math.round((1077-s[i])*210/662):0]
+})
+}
+const templates=[[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[1,6,[1,1,2,2,2,2,2,1,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2]],[7,13,[2,1,1,1,2,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,2,0,0,0,0,2,1,0,0,0,0,1,0,0,0,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[3,14,[2,1,1,2,2,1,0,0,0,3,0,0,0,0,2,1,0,0,0,1,1,2,1,0,0,0,0,0,1,1,0,0,0,0,1,2,2,0,0,0,2,1,0,1,1,2,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[1,6,[1,1,2,2,2,2,2,1,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[3,14,[2,1,1,2,2,1,0,0,0,3,0,0,0,0,2,1,0,0,0,1,1,2,1,0,0,0,0,0,1,1,0,0,0,0,1,2,2,0,0,0,2,1,0,1,1,2,1,0]],[4,16,[0,0,0,2,2,0,0,0,1,2,2,0,0,1,1,1,2,0,0,1,0,1,1,0,1,1,0,1,2,0,3,2,1,2,2,1,0,0,0,1,2,0,0,0,0,1,1,0]],[7,13,[2,1,1,1,2,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,2,0,0,0,0,2,1,0,0,0,0,1,0,0,0,0]],[6,14,[0,0,1,2,0,0,0,1,2,0,0,0,0,2,1,1,0,0,1,1,1,2,1,0,3,0,0,0,1,2,2,0,0,0,0,2,2,1,0,0,1,2,0,1,1,2,1,0]],[9,14,[1,2,1,2,2,0,2,0,0,0,1,2,2,0,0,0,0,2,2,0,0,0,1,1,1,1,2,2,2,0,0,0,0,2,1,0,0,0,1,2,0,0,0,0,1,0,0,0]],[2,13,[2,2,1,1,2,0,1,0,0,0,1,2,0,0,0,0,1,2,0,0,0,0,1,0,0,0,1,2,0,0,0,1,2,0,0,0,2,1,0,0,0,0,2,1,1,1,1,1]]]
+function glyphs(rgb,x0,x1,y0=1097,y1=1138){
+let list=[],pts=[]
+function finish(){
+if(pts.length>14){
+let a=pts[0][0],w=pts.at(-1)[0]-a+1,b=Math.min(...pts.map(p=>p[1])),h=Math.max(...pts.map(p=>p[1]))-b+1
+if(h>=18&&w>=6){
+let v=Array(48).fill(0)
+for(let [x,y] of pts)v[Math.floor((y-b)*8/h)*6+Math.floor((x-a)*6/w)]++
+list.push([a,w,v.map(n=>Math.round(100*n/(w*h)))])
+}}
+pts=[]
+}
+for(let x=x0;x<=x1;x++){
+let n=pts.length
+for(let y=y0;y<=y1;y++)if(rgb(x,y)[0]<214)pts.push([x,y])
+if(n==pts.length)finish()
+}finish();return list
+}
+function clockTime(rgb){
+let read=x=>glyphs(rgb,x,x+175).map(([,w,v])=>templates.map(([n,r,b])=>[n,(w-r)**2+v.reduce((s,z,i)=>s+(z-b[i])**2,0)]).sort((a,b)=>a[1]-b[1])[0][0]).join('')
+let times=[870,1640,2350].map(x=>read(x)).map(s=>/^\d\d[0-5]\d[0-5]\d$/.test(s)?3600*s.slice(0,2)+60*s.slice(2,4)+Number(s.slice(4)):NaN)
+let [a,b,c]=times
+if(!(c>0&&Math.abs(3*a-c)<=4&&Math.abs(3*b-2*c)<=4))throw Error('时间轴识别失败，请使用完整、清晰的横屏原图。')
+return c
+}
+let raw=[],factor=1
+function calibrate(){
+let km=val('km')
+if(!(km>0&&km<1000))throw Error('请填写手表显示的总距离（公里）')
+factor=km*1000/raw.at(-1)[1]
+data=raw.map(([t,d,...rest])=>[t,d*factor,...rest])
+let t=data.at(-1)[0]
+el('elapsed').textContent=String(Math.floor(t/3600)).padStart(2,'0')+':'+fmt(t%3600).padStart(5,'0')
+el('avg').textContent=fmt(t/km)
+el('total').textContent=km.toFixed(2)
+run()
+}
+function showShot(points){
+raw=points;el('mode').selectedIndex=1;el('cut').value='6:00';calibrate()
+}
+el('km').onchange=()=>{if(!raw.length)return;try{calibrate()}catch(e){alert(e.message);el('km').value=el('total').textContent}}
+el('pics').onchange=async e=>{
+try{
+if(!(val('km')>0&&val('km')<1000))throw Error('请先填写手表总距离，再选择截图。');el('msg').textContent='正在读取曲线…';let lines=[],seconds
+if(e.target.files.length!=2)throw Error('请同时选择两张曲线截图。')
+for(let file of e.target.files){
+let img=await createImageBitmap(file),canvas=document.createElement('canvas')
+canvas.width=2670;canvas.height=1200
+let ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,2670,1200);img.close()
+let pixels=ctx.getImageData(0,0,2670,1200).data
+let rgb=(x,y)=>{let i=(y*2670+x)*4;return [pixels[i],pixels[i+1],pixels[i+2]]}
+let t=clockTime(rgb)
+if(seconds&&seconds!=t)throw Error('两张图的时长不同，请核对记录。')
+seconds=t
+trace(rgb).forEach((v,i)=>{if(v)lines[i]=v})
+}
+if(!lines[2]||!lines[3])throw Error('缺少步频和步幅曲线')
+showShot(combine(lines,seconds))
+document.body.classList.add('ready');el('msg').textContent='已完成分析 · 截图仅在本机处理';el('record').textContent='按距离校准'
+}catch(err){el('msg').textContent=err.message+(raw.length?' 下方仍为上次结果。':'')}finally{e.target.value=''}
+}
+
+el('again').onclick=()=>location.reload()
+el('save').onclick=()=>{
+let rows=[...el('result').querySelectorAll('tbody tr')],box=el('photos')
+box.replaceChildren()
+for(let i=0;i<rows.length;i+=80){
+let part=rows.slice(i,i+80),canvas=document.createElement('canvas')
+canvas.width=1080;canvas.height=285+part.length*82
+let c=canvas.getContext('2d')
+function rect(y,h,color){c.fillStyle=color;c.fillRect(0,y,1080,h)}
+function label(t,x,y,size,color,bold=false){c.fillStyle=color;c.font=(bold?'bold ':'')+size+'px sans-serif';c.textAlign=x==40?'left':'right';c.fillText(t,x,y)}
+rect(0,canvas.height,'#0d1823')
+label('跑段  /  '+rows.length+' 段',40,68,40,'#63ffdc',true)
+label(el('total').textContent+' km    '+el('elapsed').textContent+'    '+el('avg').textContent+' /km',1040,68,38,'#fff')
+let xs=[40,346,536,705,865,1040]
+;['阶段','距离 m','配速 /km','均心','步频','步幅 cm'].forEach((v,k)=>label(v,xs[k],146,32,'#a2b9c9'))
+part.forEach((r,j)=>{
+let y=175+j*82,f=r.classList.contains('fast')
+rect(y,80,f?'#13363c':'#13212f')
+Array.from(r.cells).forEach((td,k)=>label(td.textContent,xs[k],y+54,36,f?'#65ffde':!k&&r.classList.contains('rest')?'#ffb576':'#e2edf6',f))
+})
+label('截图估算   /   第 '+(i+1)+'–'+(i+part.length)+' 段',40,canvas.height-40,30,'#91abbf')
+let a=document.createElement('a'),img=new Image()
+a.download='跑段-'+(1+i/80)+'.png';a.href=img.src=canvas.toDataURL();a.textContent='下载图片 · 也可长按下图保存';a.style.color='#63ffdc';img.style.width='100%';box.append(a,img)
+}
+box.scrollIntoView({block:'start'})
+}
+</script></main></html>
+
