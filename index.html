@@ -14,6 +14,7 @@ main{max-width:540px;padding:25px 16px 60px}header small{font-size:11px}h1{font-
 #result tr{display:table-row;border:0}#result td,#result th{display:table-cell;text-align:right;padding:7px 4px;line-height:1.45;font-size:clamp(11px,3.45vw,15px);border-bottom:1px solid #233341;font-family:system-ui}
 #result td:before{display:none}#result :is(td,th):first-child{text-align:left;padding-left:6px}#result th{font-size:clamp(10px,3vw,13px)}#result th:nth-child(3){width:19%}#result th:first-child{width:18%}#result th:nth-child(2){width:18%}#result tfoot td{background:#123339}#result tfoot td:nth-child(2){text-align:left}#result .fast{background:#113037}#result .rest{background:#101b28}#result td:last-child{padding-right:6px}
 .actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1}#save{background:#5affda;color:#071b20;font-weight:bold}#photo{width:100%}article p{font-size:11px}
+#result tr>th:nth-child(n){width:13%}#result tr>th:first-child{width:17%}#result tr>th:nth-child(4){width:18%}#result tr>td,#result tr>th{padding:8px 2px;font-size:clamp(11px,3vw,14px)}#result tr>th{font-size:clamp(10px,2.65vw,13px)}#quality{display:block;margin-top:10px}
 </style><main>
 <header><h1><em>///</em>跑段</h1><small>RUN LAB　/　MOBILE</small></header>
 <div class=hero><svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><g transform="skewX(-20) translate(40 0)" stroke="#4afad4" stroke-width="2"><rect x="0" y="0" width="160" height="136" rx="68" opacity="1"/><rect x="8" y="8" width="144" height="120" rx="60" opacity="0.88"/><rect x="16" y="16" width="128" height="104" rx="52" opacity="0.76"/><rect x="24" y="24" width="112" height="88" rx="44" opacity="0.64"/><rect x="32" y="32" width="96" height="72" rx="36" opacity="0.52"/><rect x="40" y="40" width="80" height="56" rx="28" opacity="0.4"/><rect x="48" y="48" width="64" height="40" rx="20" opacity="0.28"/></g></svg><small>阈值跑　/　间歇跑</small><h2>训练复盘</h2></div>
@@ -22,7 +23,7 @@ main{max-width:540px;padding:25px 16px 60px}header small{font-size:11px}h1{font-
 <label class=file>＋ 从相册选择两张截图<input hidden type=file multiple accept="image/*" id=pics></label>
 <p id=msg role=status>自动识别时长和快慢段，请保留完整坐标轴。截图仅在本机处理。</p><div class=stats><div><small>总距离 · km</small><b id=total></b></div><div><small>训练时长</small><b id=elapsed></b></div><div><small>平均配速 · /km</small><b id=avg></b></div></div></div>
 <article><nav><b id=tip></b><span id=record></span></nav><section id=result></section><div class=actions><button id=again>重新导入</button><button id=save>生成分段长图</button></div><div id=photos></div>
-<p>心率 bpm　 /　步频 步/分　 /　配速 分/公里　 ·　各段距离按手表总距离分段校准，分段数据为截图估算。</p></article><details><summary>分段设置与心率区间</summary>
+<small id=quality></small><p>心率 bpm　 /　步频 步/分　 /　配速 分/公里　 ·　各段距离按手表总距离分段校准，分段数据为截图估算。</p></article><details><summary>分段设置与心率区间</summary>
 <select id=mode><option>每公里</option><option>自动快慢段</option><option>按课表复盘</option><option>固定距离</option></select>
 
 <span id=plan><select id=unit><option>米</option><option>秒</option></select><br>热身<input id=w value=1000>快跑<input id=a value=400>恢复<input id=r value=200>组数<input id=n value=6><small>剩余为放松，含最后一次恢复。设置保存在本机浏览器。</small></span>
@@ -120,13 +121,13 @@ try{
 let {rows,zones}=analyze(),[t,d]=data.at(-1)
 el('tip').textContent='分段明细　'+fmt(t)+'　·　'+rows.length+' 段'
 let start=0,num=0,pace=x=>fmt(x).replace(':','′')+'″'
-el('result').innerHTML='<table><thead><tr>'+['阶段','距离 m','配速/km','均心','步频','步幅 cm'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([l,m,s,h],i)=>{
+el('result').innerHTML='<table><thead><tr>'+['阶段','距离 m','用时','配速/km','均心','步频','步幅 cm'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([l,m,s,h],i)=>{
 let fast=l.startsWith('快'),end=start+s,points=data.filter(p=>p[0]>=start&&p[0]<end)
 let avg=k=>Math.round(points.reduce((a,p)=>a+p[k],0)/points.length)
 if(mode==1)l=l=='慢跑回程'?'放松':rows.length==1?'全程':fast?'第'+('一二三四五六七八九十'[num++]||num)+'组':!i?'热身':i==rows.length-1?'放松':'恢复'
-let row='<tr class="'+(fast?'fast':l=='恢复'?'rest':'')+'" title="'+fmt(start)+' – '+fmt(end)+'">'+[l,Math.round(m),pace(s*1000/m),h,avg(3)||'—',avg(4)||'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+let row='<tr class="'+(fast?'fast':l=='恢复'?'rest':'')+'" title="'+fmt(start)+' – '+fmt(end)+'">'+[l,Math.round(m),fmt(s),pace(s*1000/m),h,avg(3)||'—',avg(4)||'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
 start=end;return row
-}).join('')+'</tbody><tfoot><tr><td>合计</td><td colspan=2>'+(d/1000).toFixed(2)+' km</td><td colspan=3></td></tr></tfoot></table>'
+}).join('')+'</tbody><tfoot><tr><td>合计</td><td colspan=2>'+(d/1000).toFixed(2)+' km</td><td colspan=4></td></tr></tfoot></table>'
 el('zones').textContent=val('maxhr')>0?zones.map((v,i)=>['低于50%','Z1 50–60%','Z2 60–70%','Z3 70–80%','Z4 80–90%','Z5 ≥90%'][i]+' '+fmt(v)).join('　'):'输入最大心率后可查看各区间时长。'
 el('graph').innerHTML='<svg viewBox="0 0 1000 150" preserveAspectRatio="none">'+[1,2].map(k=>'<polyline fill="none" stroke="'+(k==1?'#159978':'#e36558')+'" stroke-width="2" points="'+data.slice(1).map(([u,e,h],i)=>u/t*1000+','+(k==1?145-((e-data[i][1])/(u-data[i][0])-1.65)*80:150-(h-30)*.8)).join(' ')+'"/>').join('')+'</svg>'
 }catch(e){el('tip').textContent=e.message;el('result').innerHTML=''}
@@ -148,7 +149,8 @@ col.forEach((v,i)=>lines[i].push(v.length?v[v.length>>1]:null))
 return lines.map(a=>{
 if(a.filter(Boolean).length<2000)return null
 let last=a.find(Boolean)
-return a.map((y,i)=>{if(y)return last=y;let j=i;while(j<a.length&&!a[j])j++;return last=j<a.length?last+(a[j]-last)/(j-i+1):last})
+let values=a.map((y,i)=>{if(y)return last=y;let j=i;while(j<a.length&&!a[j])j++;return last=j<a.length?last+(a[j]-last)/(j-i+1):last})
+values.gaps=a.map((v,i)=>!v&&!a[i-1]&&!a[i+1]);return values
 })
 }
 function axis(rgb){
@@ -164,7 +166,7 @@ let [p,h,c,s]=lines,d=0
 if(!p||!h||!seconds||seconds<1)throw Error('请检查配速心率截图和时长')
 return p.map((y,i)=>{
 if(i)d+=seconds/2339*1000/(top+((y+p[i-1])/2-415)*(bottom-top)/662)
-return [+(i*seconds/2339).toFixed(4),+d.toFixed(3),Math.round((1077-h[i])*180/662+30),c?Math.round((1077-c[i])*255/662):0,s?Math.round((1077-s[i])*210/662):0]
+return [+(i*seconds/2339).toFixed(4),+d.toFixed(3),Math.round((1077-h[i])*180/662+30),c?Math.round((1077-c[i])*255/662):0,s?Math.round((1077-s[i])*210/662):0,!!p.gaps?.[i]]
 })
 }
 const templates=[[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[1,6,[1,1,2,2,2,2,2,1,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2]],[7,13,[2,1,1,1,2,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,2,0,0,0,0,2,1,0,0,0,0,1,0,0,0,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[3,14,[2,1,1,2,2,1,0,0,0,3,0,0,0,0,2,1,0,0,0,1,1,2,1,0,0,0,0,0,1,1,0,0,0,0,1,2,2,0,0,0,2,1,0,1,1,2,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[1,6,[1,1,2,2,2,2,2,1,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2,0,0,0,0,2,2]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[0,15,[0,2,2,1,2,0,2,1,0,0,2,1,3,0,0,0,1,2,1,0,0,0,0,1,2,0,0,0,0,2,2,0,0,0,1,2,2,1,0,0,2,1,0,1,2,1,1,0]],[5,14,[2,2,1,2,1,1,2,1,0,0,0,0,2,0,0,0,0,0,1,1,1,2,1,0,1,0,0,0,1,2,0,0,0,0,0,2,2,0,0,0,1,1,0,1,1,2,1,0]],[3,14,[2,1,1,2,2,1,0,0,0,3,0,0,0,0,2,1,0,0,0,1,1,2,1,0,0,0,0,0,1,1,0,0,0,0,1,2,2,0,0,0,2,1,0,1,1,2,1,0]],[4,16,[0,0,0,2,2,0,0,0,1,2,2,0,0,1,1,1,2,0,0,1,0,1,1,0,1,1,0,1,2,0,3,2,1,2,2,1,0,0,0,1,2,0,0,0,0,1,1,0]],[7,13,[2,1,1,1,2,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,1,1,0,0,0,1,2,0,0,0,0,2,0,0,0,0,2,1,0,0,0,0,1,0,0,0,0]],[6,14,[0,0,1,2,0,0,0,1,2,0,0,0,0,2,1,1,0,0,1,1,1,2,1,0,3,0,0,0,1,2,2,0,0,0,0,2,2,1,0,0,1,2,0,1,1,2,1,0]],[9,14,[1,2,1,2,2,0,2,0,0,0,1,2,2,0,0,0,0,2,2,0,0,0,1,1,1,1,2,2,2,0,0,0,0,2,1,0,0,0,1,2,0,0,0,0,1,0,0,0]],[2,13,[2,2,1,1,2,0,1,0,0,0,1,2,0,0,0,0,1,2,0,0,0,0,1,0,0,0,1,2,0,0,0,1,2,0,0,0,2,1,0,0,0,0,2,1,1,1,1,1]]]
@@ -198,18 +200,29 @@ function calibrate(){
 let km=val('km')
 if(!(km>0&&km<1000))throw Error('请填写手表显示的总距离（公里）')
 factor=km*1000/raw.at(-1)[1]
-// Limit extra correction to walking samples supported by both cadence and pace.
-let walked=0,total=raw.at(-1)[1],walk=raw.map(([t,d,h,c],i)=>{
-if(!i)return 0
-let delta=d-raw[i-1][1]
-if(c>0&&c<135&&delta<2.05*(t-raw[i-1][0]))walked+=delta
-return walked
+// Keep the distance sum exact. Distribute residual by confidence, saturating uncertain points first.
+let goal=km*1000,remaining=goal-raw.at(-1)[1]
+let parts=raw.map(([t,d,h,c,stride,gap],i)=>{
+if(!i)return {d:0,w:0,cap:0}
+let delta=d-raw[i-1][1],v=delta/(t-raw[i-1][0]),step=c*stride/6000
+let walk=c>0&&c<135&&v<2.1
+let uncertain=step>0&&Math.abs(v-step)>.18*v
+let [w,cap]=gap?[70,.65]:walk?[24,.18]:uncertain?[5,.09]:v<2.55?[2,.06]:[1,.025]
+return {d:delta,w:delta*w,cap:delta*cap}
 })
-let residual=km*1000-total
-let extra=Math.max(-.12,Math.min(.12,residual/(total+3*walked)*3))
-let base=(km*1000-extra*walked)/total
-if(base+extra<=0){extra=0;base=factor}
-data=raw.map(([t,d,...rest],i)=>[t,d*base+walk[i]*extra,...rest])
+for(let pass=0;pass<8&&Math.abs(remaining)>1e-6;pass++){
+let weight=parts.reduce((a,p)=>a+p.w,0)
+if(!weight)break
+let rate=remaining/weight
+for(let p of parts){
+let change=Math.sign(rate)*Math.min(Math.abs(rate*p.w),p.cap)
+p.d+=change;remaining-=change;p.cap-=Math.abs(change)
+if(p.cap<1e-8)p.w=0
+}
+}
+let cumulative=0,scale=goal/(goal-remaining)
+data=raw.map(([t,d,...rest],i)=>[t,(cumulative+=parts[i].d)*scale,...rest])
+el('quality').textContent=Math.abs(remaining)>1?'曲线和总距离差异较大，已追加整体校准。请核对输入距离。':'配速按各段用时和校准距离计算。'
 data.at(-1)[1]=km*1000
 let t=data.at(-1)[0]
 el('elapsed').textContent=String(Math.floor(t/3600)).padStart(2,'0')+':'+fmt(t%3600).padStart(5,'0')
@@ -255,12 +268,12 @@ function label(t,x,y,size,color,bold=false){c.fillStyle=color;c.font=(bold?'bold
 rect(0,canvas.height,'#0d1823')
 label('跑段  /  '+rows.length+' 段',40,68,40,'#63ffdc',true)
 label(el('total').textContent+' km    '+el('elapsed').textContent+'    '+el('avg').textContent+' /km',1040,68,38,'#fff')
-let xs=[40,346,536,705,865,1040]
-;['阶段','距离 m','配速 /km','均心','步频','步幅 cm'].forEach((v,k)=>label(v,xs[k],146,32,'#a2b9c9'))
+let xs=[40,295,447,612,741,870,1040]
+;['阶段','距离 m','用时','配速 /km','均心','步频','步幅 cm'].forEach((v,k)=>label(v,xs[k],146,32,'#a2b9c9'))
 part.forEach((r,j)=>{
 let y=175+j*82,f=r.classList.contains('fast')
 rect(y,80,f?'#13363c':'#13212f')
-Array.from(r.cells).forEach((td,k)=>label(td.textContent,xs[k],y+54,36,f?'#65ffde':!k&&r.classList.contains('rest')?'#ffb576':'#e2edf6',f))
+Array.from(r.cells).forEach((td,k)=>label(td.textContent,xs[k],y+54,33,f?'#65ffde':!k&&r.classList.contains('rest')?'#ffb576':'#e2edf6',f))
 })
 label('截图估算'+'   /   第 '+(i+1)+'–'+(i+part.length)+' 段',40,canvas.height-40,30,'#91abbf')
 let a=document.createElement('a'),img=new Image()
