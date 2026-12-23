@@ -22,7 +22,7 @@ main{max-width:540px;padding:25px 16px 60px}header small{font-size:11px}h1{font-
 <label class=file>＋ 从相册选择两张截图<input hidden type=file multiple accept="image/*" id=pics></label>
 <p id=msg role=status>自动识别时长和快慢段，请保留完整坐标轴。截图仅在本机处理。</p><div class=stats><div><small>总距离 · km</small><b id=total></b></div><div><small>训练时长</small><b id=elapsed></b></div><div><small>平均配速 · /km</small><b id=avg></b></div></div></div>
 <article><nav><b id=tip></b><span id=record></span></nav><section id=result></section><div class=actions><button id=again>重新导入</button><button id=save>生成分段长图</button></div><div id=photos></div>
-<p>心率 bpm　 /　步频 步/分　 /　配速 分/公里　 ·　各段距离按手表总距离等比例校准，分段数据为截图估算。</p></article><details><summary>分段设置与心率区间</summary>
+<p>心率 bpm　 /　步频 步/分　 /　配速 分/公里　 ·　各段距离按手表总距离分段校准，分段数据为截图估算。</p></article><details><summary>分段设置与心率区间</summary>
 <select id=mode><option>每公里</option><option>自动快慢段</option><option>按课表复盘</option><option>固定距离</option></select>
 
 <span id=plan><select id=unit><option>米</option><option>秒</option></select><br>热身<input id=w value=1000>快跑<input id=a value=400>恢复<input id=r value=200>组数<input id=n value=6><small>剩余为放松，含最后一次恢复。设置保存在本机浏览器。</small></span>
@@ -38,6 +38,13 @@ try{for(let id of ids)el(id).value=localStorage.getItem('run_'+id)??el(id).value
 let data=[],nameRun=''
 
 const fmt=s=>isFinite(s)?Math.floor(Math.round(s)/60)+':'+String(Math.round(s)%60).padStart(2,'0'):'—'
+function trailingJog(runs){
+if(runs.length<4)return false
+let [duration,speed]=runs.at(-1),prev=runs.slice(0,-1)
+let median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)]
+let time=median(prev.map(x=>x[0])),v=median(prev.map(x=>x[1]))
+return prev.filter(([t,u])=>Math.abs(t/time-1)<.22&&Math.abs(u/v-1)<.12).length>=prev.length*.75&&duration<time*.72&&speed<v*.91
+}
 function analyze(){
 let mode=el('mode').selectedIndex,idx=mode==2&&el('unit').selectedIndex?0:1,end=data.at(-1)[idx],bounds=[],pos=0,cap=val('maxhr')
 function add(label,len){
@@ -55,7 +62,7 @@ for(let i=0;i<data.length-1;i++){
 let t=data[i][0]
 while(data[left+1][0]<=t-10)left++
 while(right<data.length-1&&data[right][0]<t+10)right++
-let speed=(data[right][1]-data[left][1])/factor/(data[right][0]-data[left][0])
+let speed=(raw[right][1]-raw[left][1])/(data[right][0]-data[left][0])
 let strideSpeed=data[i][3]*data[i][4]/6000
 let score=strideSpeed>0?speed*.85+strideSpeed*.15:speed
 scores.push(score)
@@ -69,7 +76,7 @@ for(let v of sorted){v=Math.max(q(.04),Math.min(q(.96),v));total+=v;if(v<mid){su
 if(!n||n===sorted.length)break
 lo=sum/n;hi=(total-sum)/(sorted.length-n)
 }
-let edge=Math.max((lo+hi)/2,hi*.902),margin=(hi-lo)*.065
+let edge=lo<hi*.6?(lo+hi)/2:Math.max((lo+hi)/2,hi*.902),margin=(hi-lo)*.065
 for(let i=0;i<scores.length;i++){
 let fast=hi>lo*1.08&&scores[i]>=edge+(state?-margin:margin)
 if(fast!==state){if(fast)groups.push([i,data.length-1]);else groups.at(-1)[1]=i;state=fast}
@@ -85,9 +92,11 @@ let lengths=spans.map(duration).filter(v=>v>=25).sort((a,b)=>a-b)
 let typical=lengths[Math.floor(lengths.length*.65)]||0
 let min=Math.max(25,Math.min(100,typical*.42))
 spans=spans.filter(g=>duration(g)>=min)
+if(spans.length&&data[spans[0][0]][0]<12)spans[0][0]=0
+let jog=spans.at(-1)?.[1]===data.length-1&&trailingJog(spans.map(([a,b])=>[duration([a,b]),(raw[b][1]-raw[a][1])/duration([a,b])]))
 for(let [a,b] of spans){
 add('慢跑',data[a][0]-pos)
-add('快跑',data[b][0]-pos)
+add(jog&&b===data.length-1?'慢跑回程':'快跑',data[b][0]-pos)
 }
 add('慢跑',end-pos)
 }else{let len=mode==3?val('m'):1000;if(!(len>0))throw Error('请输入正距离');while(pos<end)add('#'+(bounds.length+1),len)}
@@ -114,7 +123,7 @@ let start=0,num=0,pace=x=>fmt(x).replace(':','′')+'″'
 el('result').innerHTML='<table><thead><tr>'+['阶段','距离 m','配速/km','均心','步频','步幅 cm'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([l,m,s,h],i)=>{
 let fast=l.startsWith('快'),end=start+s,points=data.filter(p=>p[0]>=start&&p[0]<end)
 let avg=k=>Math.round(points.reduce((a,p)=>a+p[k],0)/points.length)
-if(mode==1)l=rows.length==1?'全程':fast?'第'+('一二三四五六七八九十'[num++]||num)+'组':!i?'热身':i==rows.length-1?'放松':'恢复'
+if(mode==1)l=l=='慢跑回程'?'放松':rows.length==1?'全程':fast?'第'+('一二三四五六七八九十'[num++]||num)+'组':!i?'热身':i==rows.length-1?'放松':'恢复'
 let row='<tr class="'+(fast?'fast':l=='恢复'?'rest':'')+'" title="'+fmt(start)+' – '+fmt(end)+'">'+[l,Math.round(m),pace(s*1000/m),h,avg(3)||'—',avg(4)||'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
 start=end;return row
 }).join('')+'</tbody><tfoot><tr><td>合计</td><td colspan=2>'+(d/1000).toFixed(2)+' km</td><td colspan=3></td></tr></tfoot></table>'
@@ -139,7 +148,7 @@ col.forEach((v,i)=>lines[i].push(v.length?v[v.length>>1]:null))
 return lines.map(a=>{
 if(a.filter(Boolean).length<2000)return null
 let last=a.find(Boolean)
-return a.map(y=>last=y||last)
+return a.map((y,i)=>{if(y)return last=y;let j=i;while(j<a.length&&!a[j])j++;return last=j<a.length?last+(a[j]-last)/(j-i+1):last})
 })
 }
 function axis(rgb){
@@ -189,7 +198,19 @@ function calibrate(){
 let km=val('km')
 if(!(km>0&&km<1000))throw Error('请填写手表显示的总距离（公里）')
 factor=km*1000/raw.at(-1)[1]
-data=raw.map(([t,d,...rest])=>[t,d*factor,...rest])
+// Limit extra correction to walking samples supported by both cadence and pace.
+let walked=0,total=raw.at(-1)[1],walk=raw.map(([t,d,h,c],i)=>{
+if(!i)return 0
+let delta=d-raw[i-1][1]
+if(c>0&&c<135&&delta<2.05*(t-raw[i-1][0]))walked+=delta
+return walked
+})
+let residual=km*1000-total
+let extra=Math.max(-.12,Math.min(.12,residual/(total+3*walked)*3))
+let base=(km*1000-extra*walked)/total
+if(base+extra<=0){extra=0;base=factor}
+data=raw.map(([t,d,...rest],i)=>[t,d*base+walk[i]*extra,...rest])
+data.at(-1)[1]=km*1000
 let t=data.at(-1)[0]
 el('elapsed').textContent=String(Math.floor(t/3600)).padStart(2,'0')+':'+fmt(t%3600).padStart(5,'0')
 el('avg').textContent=fmt(t/km)
@@ -248,6 +269,7 @@ a.download='跑段-'+(1+i/80)+'.png';a.href=img.src=canvas.toDataURL();a.textCon
 box.scrollIntoView({block:'start'})
 }
 </script></main></html>
+
 
 
 
